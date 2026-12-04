@@ -96,7 +96,7 @@ DocumentBuilder ── one shared high-level context per post:
  SearchEngine ── thin wrapper: run MiniSearch, re-sort newest-first
         │
         ▼
-   SearchUI ──── header input, results reuse post cards,
+   SearchUI ──── its own tab (חיפוש): input, results reuse post cards,
                  result count + clear button
 ```
 
@@ -277,14 +277,16 @@ js/
   search.js        MiniSearch setup, tokenizer/normalizer,
                    QueryParser, SearchEngine
   search-docs.js   DocumentBuilder + field builders
-  search-ui.js     header input, results rendering (reuse post cards),
-                   result count + clear button
+  search-ui.js     search view (its own tab): input, results rendering
+                   (reuse post cards), result count + clear button
   vendor/
     minisearch.js  vendored MiniSearch 7.2.0 ESM build (§3)
 ```
 
 Wiring: `app.js` imports `search-ui.js`. No changes to the `posts.json`
-format, `core.js`, `gallery.js`, or the gallery blob. Follows the
+format, `gallery.js`, or the gallery blob. `core.js` gains the `tabSearch`
+export and a `search` case in `syncChrome`; `index.html` gains the third
+tab button. Follows the
 site's existing ES-module pattern (one focused module per concern, as
 with `plant.js`, `month.js`, `year.js`).
 
@@ -295,8 +297,9 @@ with `plant.js`, `month.js`, `year.js`).
   (return `''` — MiniSearch drops the term). One-line change.
 - **Prefix completion:** on the last query word only, or on all words?
   Proposal: last word only.
-- **Placement:** search input in the header on all views (year and
-  month), or year view only?
+- **Placement:** decided 2026-11-20 — its own tab (חיפוש) next to
+  Timeline and Index; the tab keeps its query when you switch away and
+  back. Implemented in PR #21 (commit 4eff8a01, 2026-12-04).
 
 ## 14. Rollout
 
