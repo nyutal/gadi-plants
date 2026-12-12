@@ -1,7 +1,9 @@
 # Post search — design
 
-**Status:** Proposed (2026-11-20). Design doc only — no code in this PR.
-Implementation follows in a separate PR after review.
+**Status:** Implemented (2026-11-20). Implementation in PRs #13–#21, following the
+execution plan in PR #12: #13 vendor MiniSearch + engine skeleton, #14 tokenizer,
+#15 DocumentBuilder + PlantFieldBuilder, #16 PostTextFieldBuilder, #17 DateFieldBuilder,
+#18 CaptionFieldBuilder, #19 QueryParser, #20 SearchEngine, #21 SearchUI + wiring.
 
 ## 1. Problem
 
@@ -94,7 +96,7 @@ DocumentBuilder ── one shared high-level context per post:
  SearchEngine ── thin wrapper: run MiniSearch, re-sort newest-first
         │
         ▼
-   SearchUI ──── header input, results reuse post cards,
+   SearchUI ──── its own tab (חיפוש): input, results reuse post cards,
                  result count + clear button
 ```
 
@@ -123,7 +125,7 @@ new MiniSearch({
   storeFields: ['date'],
   tokenize, processTerm,              // §6
   searchOptions: {
-    prefix: true,
+    prefix: (term, i, terms) => i === terms.length - 1,  // last word only (§13)
     fuzzy: false,
     combineWith: 'AND',
     boost: { plants: 3, text: 2, captions: 1, dateTerms: 2 },
@@ -275,14 +277,16 @@ js/
   search.js        MiniSearch setup, tokenizer/normalizer,
                    QueryParser, SearchEngine
   search-docs.js   DocumentBuilder + field builders
-  search-ui.js     header input, results rendering (reuse post cards),
-                   result count + clear button
+  search-ui.js     search view (its own tab): input, results rendering
+                   (reuse post cards), result count + clear button
   vendor/
     minisearch.js  vendored MiniSearch 7.2.0 ESM build (§3)
 ```
 
 Wiring: `app.js` imports `search-ui.js`. No changes to the `posts.json`
-format, `core.js`, `gallery.js`, or the gallery blob. Follows the
+format, `gallery.js`, or the gallery blob. `core.js` gains the `tabSearch`
+export and a `search` case in `syncChrome`; `index.html` gains the third
+tab button. Follows the
 site's existing ES-module pattern (one focused module per concern, as
 with `plant.js`, `month.js`, `year.js`).
 
@@ -293,13 +297,14 @@ with `plant.js`, `month.js`, `year.js`).
   (return `''` — MiniSearch drops the term). One-line change.
 - **Prefix completion:** on the last query word only, or on all words?
   Proposal: last word only.
-- **Placement:** search input in the header on all views (year and
-  month), or year view only?
+- **Placement:** decided 2026-11-20 — its own tab (חיפוש) next to
+  Timeline and Index; the tab keeps its query when you switch away and
+  back. Implemented in PR #21 (commit 4eff8a01, 2026-12-04).
 
 ## 14. Rollout
 
 1. This PR: design doc only.
-2. Next PR: implementation per this doc.
+2. Implementation: PRs #13–#21, per the execution plan in PR #12.
 3. Verify on the GitHub Pages preview and on the droplet, end to end —
    including a non-2026 year and a caption search — before merging.
    A 200 on a file does not prove the site can use it.
