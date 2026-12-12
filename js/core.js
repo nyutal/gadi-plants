@@ -18,7 +18,7 @@ export const GALLERY_BASE = "https://gadi-plants.duckdns.org";
 
 export const state = {
   posts: [],
-  view: "year",        // year | month | index | plant
+  view: "year",        // year | month | index | plant | search
   month: null,         // 1..12 when view === "month"
   plant: null,         // plant name when view === "plant"
   spanByYear: false,   // month view: group posts by year
@@ -30,6 +30,7 @@ export const app = document.getElementById("app");
 export const backBtn = document.getElementById("back-btn");
 export const tabTimeline = document.getElementById("tab-timeline");
 export const tabIndex = document.getElementById("tab-index");
+export const tabSearch = document.getElementById("tab-search");
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -104,10 +105,11 @@ export function postCardHtml(p) {
 /* ---------------- chrome state ---------------- */
 
 export function syncChrome() {
-  const inSubView = state.view === "month" || state.view === "plant";
+  const inSubView = state.view === "month" || state.view === "plant" || state.view === "search";
   backBtn.hidden = !inSubView;
   backBtn.textContent = state.view === "plant" ? "→ חזרה לאינדקס" : "→ חזרה לתצוגת השנה";
   tabTimeline.classList.toggle("is-active", state.view === "year" || state.view === "month");
   tabIndex.classList.toggle("is-active", state.view === "index" || state.view === "plant");
+  tabSearch.classList.toggle("is-active", state.view === "search");
   window.scrollTo(0, 0);
 }
